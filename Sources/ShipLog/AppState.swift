@@ -39,6 +39,8 @@ final class AppState: ObservableObject {
     private var isUpdatingLaunchAtLogin = false
     private let scanner = GitScanner()
     private var refreshTimer: Timer?
+    private var scanGeneration = 0
+    private var hasPendingRefresh = false
 
     init() {
         if let saved = UserDefaults.standard.stringArray(forKey: Self.foldersKey), !saved.isEmpty {
@@ -87,6 +89,10 @@ final class AppState: ObservableObject {
     }
 
     func refresh() {
+        // Any scan already in flight is superseded and must not overwrite newer state
+        scanGeneration += 1
+        let generation = scanGeneration
+
         if demoMode {
             snapshot = .demo(range: selectedRange)
             todayCommitCount = ActivitySnapshot.demo(range: .today).totalCommits
@@ -94,7 +100,11 @@ final class AppState: ObservableObject {
             return
         }
 
-        guard !isScanning else { return }
+        // A scan is running: remember the request and run it again once that scan finishes
+        guard !isScanning else {
+            hasPendingRefresh = true
+            return
+        }
         isScanning = true
 
         let folders = watchedFolders
@@ -112,9 +122,18 @@ final class AppState: ObservableObject {
 
             await MainActor.run { [weak self] in
                 guard let self else { return }
-                self.snapshot = result
-                self.todayCommitCount = todayCount
-                self.isScanning = false
+                let isCurrent = generation == self.scanGeneration
+                if isCurrent || self.hasPendingRefresh {
+                    self.isScanning = false
+                }
+                if isCurrent {
+                    self.snapshot = result
+                    self.todayCommitCount = todayCount
+                }
+                if self.hasPendingRefresh {
+                    self.hasPendingRefresh = false
+                    self.refresh()
+                }
             }
         }
     }
