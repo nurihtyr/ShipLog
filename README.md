@@ -4,6 +4,10 @@ A lightweight, native macOS menu bar app that quietly turns your local Git activ
 
 Built for builders who juggle multiple repositories at once and rarely stop to look back at how much they actually shipped.
 
+<p align="center">
+  <img src="assets/screenshot.png" alt="ShipLog macOS Menu Bar Preview" width="380" />
+</p>
+
 ---
 
 ## Features

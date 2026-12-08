@@ -1,21 +1,64 @@
 import SwiftUI
 
+private struct LiquidGlassCard: ViewModifier {
+    var cornerRadius: CGFloat = 14
+    var interactive: Bool = false
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        if #available(macOS 26.0, *) {
+            content
+                .glassEffect(interactive ? .regular.interactive() : .regular, in: shape)
+        } else {
+            content
+                .background(.ultraThinMaterial, in: shape)
+                .overlay(
+                    shape.stroke(
+                        LinearGradient(
+                            colors: [.white.opacity(0.28), .white.opacity(0.06), .clear],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
+                )
+        }
+    }
+}
+
+private extension View {
+    func liquidGlassCard(cornerRadius: CGFloat = 14, interactive: Bool = false) -> some View {
+        modifier(LiquidGlassCard(cornerRadius: cornerRadius, interactive: interactive))
+    }
+}
+
 struct MenuBarView: View {
     @ObservedObject var state: AppState
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            Divider().opacity(0.4)
+        ZStack {
+            // Subtle ambient glow so Liquid Glass refracts warm light
+            RadialGradient(
+                colors: [.orange.opacity(0.16), .pink.opacity(0.06), .clear],
+                center: .topLeading,
+                startRadius: 10,
+                endRadius: 260
+            )
+            .ignoresSafeArea()
 
-            if state.showingSettings {
-                settingsView
-            } else {
-                dashboardView
+            VStack(spacing: 0) {
+                header
+                Divider().opacity(0.25)
+
+                if state.showingSettings {
+                    settingsView
+                } else {
+                    dashboardView
+                }
+
+                Divider().opacity(0.25)
+                footer
             }
-
-            Divider().opacity(0.4)
-            footer
         }
         .frame(width: 384)
         .background(.ultraThinMaterial)
@@ -135,14 +178,7 @@ struct MenuBarView: View {
             }
         }
         .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(.primary.opacity(0.05))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(.primary.opacity(0.08), lineWidth: 1)
-        )
+        .liquidGlassCard(cornerRadius: 14)
     }
 
     private var statsRow: some View {
@@ -182,10 +218,7 @@ struct MenuBarView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
-        .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(.primary.opacity(0.04))
-        )
+        .liquidGlassCard(cornerRadius: 12)
     }
 
     private var hourlyChartCard: some View {
@@ -240,10 +273,7 @@ struct MenuBarView: View {
             .foregroundStyle(.tertiary)
         }
         .padding(10)
-        .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(.primary.opacity(0.04))
-        )
+        .liquidGlassCard(cornerRadius: 12)
     }
 
     private var impactStrip: some View {
@@ -272,10 +302,7 @@ struct MenuBarView: View {
         .font(.system(size: 11, design: .rounded))
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
-        .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(.primary.opacity(0.035))
-        )
+        .liquidGlassCard(cornerRadius: 10)
     }
 
     private var projectsSection: some View {
@@ -345,10 +372,7 @@ struct MenuBarView: View {
                     .lineLimit(1)
             }
             .padding(9)
-            .background(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(.primary.opacity(0.04))
-            )
+            .liquidGlassCard(cornerRadius: 11, interactive: true)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
