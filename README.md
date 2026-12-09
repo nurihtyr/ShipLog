@@ -25,7 +25,7 @@ Built for builders who juggle multiple repositories at once and rarely stop to l
 
 ## Download
 
-Grab `ShipLog.zip` from the [Releases](https://github.com/selinihtyr/ShipLog/releases) page, unzip it, and drag `ShipLog.app` into `/Applications`.
+Grab `ShipLog.zip` from the [Releases](https://github.com/nurihtyr/ShipLog/releases) page, unzip it, and drag `ShipLog.app` into `/Applications`.
 
 The app is not notarized by Apple, so macOS blocks its first launch. Open **System Settings → Privacy & Security** and click **Open Anyway**. The prebuilt app targets Apple Silicon and was built on macOS 27; on other Macs, build from source below.
 
@@ -37,7 +37,7 @@ Requirements:
 - Swift 6+ / Xcode Command Line Tools (`xcode-select --install`)
 
 ```bash
-git clone https://github.com/selinihtyr/ShipLog.git
+git clone https://github.com/nurihtyr/ShipLog.git
 cd ShipLog
 chmod +x build_app.sh
 ./build_app.sh
