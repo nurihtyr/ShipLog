@@ -43,4 +43,7 @@ cat > "$APP_DIR/Contents/Info.plist" << 'EOF'
 </plist>
 EOF
 
+# Seal the bundle with an ad-hoc signature, as a distributable app on Apple Silicon needs
+codesign --force --sign - "$APP_DIR"
+
 echo "Done! Built $PWD/$APP_DIR"
